@@ -1,26 +1,552 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #04040c;
+  --foreground: #ecebff;
+  --accent: #6d5dfc;
+  --accent-2: #b9b0ff;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  /* lets <details> animate to height:auto where supported */
+  interpolate-size: allow-keywords;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent2: var(--accent-2);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-padding-top: 5rem;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(139, 123, 255, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+  border-radius: 9999px;
+}
+
+/* ---------- Scroll progress (pure CSS, scroll-driven) ---------- */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 2px;
+    z-index: 40;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 12px rgba(139, 123, 255, 0.7);
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+    pointer-events: none;
+  }
+  @keyframes progress-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* ---------- Header ---------- */
+.site-nav {
+  position: relative;
+  background: rgba(14, 12, 36, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  transition:
+    background-color 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out),
+    margin 0.5s var(--ease-out),
+    max-width 0.6s var(--ease-out);
+}
+.site-header[data-scrolled="true"] .site-nav {
+  margin-top: 0.625rem;
+  max-width: 64rem;
+  background: rgba(10, 9, 28, 0.78);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 10px 40px -12px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.nav-link {
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.3s var(--ease-out);
+}
+.nav-link:hover,
+.nav-link[data-active="true"] {
+  color: #fff;
+}
+.nav-pill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 2rem;
+  margin-top: -1rem;
+  width: 0;
+  opacity: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition:
+    transform 0.5s var(--ease-out),
+    width 0.5s var(--ease-out),
+    opacity 0.3s ease;
+}
+
+/* hamburger → X */
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 10px;
+}
+.menu-icon span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.4s var(--ease-out),
+    top 0.4s var(--ease-out);
+}
+.menu-icon span:first-child {
+  top: 2px;
+}
+.menu-icon span:last-child {
+  top: 7px;
+}
+.menu-icon[data-open="true"] span:first-child {
+  top: 4.5px;
+  transform: rotate(45deg);
+}
+.menu-icon[data-open="true"] span:last-child {
+  top: 4.5px;
+  transform: rotate(-45deg);
+}
+
+.mobile-menu {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top center;
+  pointer-events: none;
+  transition:
+    opacity 0.3s var(--ease-out),
+    transform 0.4s var(--ease-out);
+}
+.mobile-menu[data-open="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.mobile-link {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.3s var(--ease-out),
+    transform 0.4s var(--ease-out),
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.mobile-menu[data-open="true"] .mobile-link {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  isolation: isolate;
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.1s;
+}
+/* light sweep on hover */
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ease-out);
+}
+.btn:hover::after {
+  transform: translateX(120%);
+}
+.btn .arrow {
+  transition: transform 0.35s var(--ease-out);
+}
+.btn:hover .arrow {
+  transform: translateX(3px);
+}
+
+.btn-light {
+  background: #fff;
+  color: #000;
+}
+.btn-light:hover {
+  box-shadow: 0 8px 30px -8px rgba(255, 255, 255, 0.45);
+}
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 40px -8px var(--accent);
+}
+.btn-accent:hover {
+  box-shadow: 0 10px 50px -6px var(--accent);
+}
+.btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.btn-ghost::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%);
+}
+.btn-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ---------- Surfaces ---------- */
+
+/* Gradient border for highlighted cards */
+.ring-gradient {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(10, 9, 28, 0.88), rgba(10, 9, 28, 0.88)) padding-box,
+    linear-gradient(135deg, rgba(109, 93, 252, 0.9), rgba(185, 176, 255, 0.35)) border-box;
+}
+
+/*
+ * Cards sit over a WebGL canvas that repaints every frame, so a backdrop blur on each card
+ * would be re-computed every frame. Cards use a denser tint instead; only small floating
+ * UI (nav, menu) keeps a real blur.
+ */
+.glass {
+  background: linear-gradient(180deg, rgba(18, 16, 44, 0.78), rgba(12, 10, 32, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.glass-blur {
+  background: rgba(12, 10, 32, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Lift + pointer-following light */
+.spot {
+  position: relative;
+  transition:
+    transform 0.5s var(--ease-out),
+    border-color 0.4s ease,
+    box-shadow 0.5s var(--ease-out);
+}
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(139, 123, 255, 0.14), transparent 65%);
+  transition: opacity 0.4s ease;
+}
+@media (hover: hover) {
+  .spot:hover {
+    transform: translateY(-3px);
+    border-color: rgba(185, 176, 255, 0.22);
+    box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8);
+  }
+  .spot:hover::before {
+    opacity: 1;
+  }
+}
+
+.chip {
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.chip:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+/* ---------- Console ---------- */
+.type-line {
+  opacity: 0;
+  transform: translateY(4px);
+}
+[data-shown] .type-line {
+  animation: line-in 0.45s var(--ease-out) forwards;
+}
+@keyframes line-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cursor::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--accent-2);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.pulse-dot {
+  position: relative;
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: pulse 2s var(--ease-out) infinite;
+}
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- Marquee ---------- */
+.marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Scroll reveal (progressive enhancement) ---------- */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal var(--ease-out) both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 55%;
+  }
+  @keyframes reveal {
+    /* individual translate/scale so hover `transform` on cards still works after reveal */
+    from {
+      opacity: 0;
+      translate: 0 32px;
+      scale: 0.985;
+    }
+    to {
+      opacity: 1;
+      translate: none;
+      scale: none;
+    }
+  }
+
+  /* hero content drifts up and fades as you scroll away from it */
+  .hero-parallax {
+    animation: hero-out linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+  @keyframes hero-out {
+    to {
+      opacity: 0;
+      transform: translateY(-12vh);
+    }
+  }
+
+}
+
+/* ---------- Hero ---------- */
+
+/* Diagonal light beam from the top-left, like a stage light */
+.beam {
+  position: absolute;
+  top: -30vh;
+  left: -20vw;
+  width: 70vw;
+  height: 140vh;
+  background: linear-gradient(90deg, transparent, rgba(124, 108, 255, 0.35), rgba(185, 176, 255, 0.12), transparent);
+  filter: blur(60px);
+  transform: rotate(-35deg) translateZ(0);
+  transform-origin: top left;
+  pointer-events: none;
+  animation: beam-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes beam-breathe {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Darkens the edges so text stays readable over the particles */
+.vignette {
+  background: radial-gradient(120% 90% at 50% 50%, transparent 40%, rgba(4, 4, 12, 0.85) 100%);
+}
+
+/* Hero headline word reveal */
+.rise {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(40%);
+  filter: blur(8px);
+  animation: rise 1.1s var(--ease-out) forwards;
+}
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.shimmer-text {
+  background-size: 200% auto;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% center;
+  }
+}
+/* Words that both rise in and shimmer need both animations, or the shimmer
+   rule overrides the reveal and they stay invisible at opacity 0. */
+.rise.shimmer-text {
+  animation:
+    rise 1.1s var(--ease-out) forwards,
+    shimmer 6s linear infinite;
+}
+
+.scroll-cue {
+  animation: cue 2.2s var(--ease-out) infinite;
+}
+@keyframes cue {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+/* ---------- FAQ ---------- */
+.faq summary .chev {
+  transition: transform 0.45s var(--ease-spring);
+}
+.faq[open] .chev {
+  transform: rotate(45deg);
+}
+.faq {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+.faq[open] {
+  border-color: rgba(185, 176, 255, 0.2);
+}
+details summary::-webkit-details-marker {
+  display: none;
+}
+@supports selector(::details-content) {
+  .faq::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.45s var(--ease-out),
+      opacity 0.35s ease,
+      content-visibility 0.45s allow-discrete;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .type-line,
+  .rise {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
