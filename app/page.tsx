@@ -1,6 +1,7 @@
 import { BRAND } from "./brand";
 import ParticleField from "./components/ParticleField";
 import SmoothScroll from "./components/SmoothScroll";
+import TriageDemo from "./components/TriageDemo";
 import Header from "./components/Header";
 import Effects from "./components/Effects";
 
@@ -8,6 +9,7 @@ const MAILTO = `mailto:${BRAND.email}?subject=Project%20enquiry`;
 
 const nav = [
   { href: "#services", label: "Services" },
+  { href: "#demo", label: "Live demo" },
   { href: "#work", label: "Work" },
   { href: "#process", label: "Process" },
   { href: "#engage", label: "Engagements" },
@@ -221,8 +223,8 @@ export default function Home() {
                 <a href={MAILTO} className="btn btn-accent px-5 py-2.5">
                   Start a project <span className="arrow">→</span>
                 </a>
-                <a href="#work" className="btn btn-ghost px-5 py-2.5 text-white/80">
-                  See examples
+                <a href="#demo" className="btn btn-ghost px-5 py-2.5 text-white/80">
+                  Try the live demo
                 </a>
               </div>
             </div>
@@ -303,6 +305,25 @@ export default function Home() {
         </section>
 
         {/* WORK — knot on the right, content on the left */}
+        {/* LIVE DEMO — a real Claude-powered agent */}
+        <section id="demo" className="relative">
+          <div className="mx-auto max-w-6xl px-6 py-32">
+            <div className="reveal mx-auto max-w-2xl text-center">
+              <Kicker>Live demo</Kicker>
+              <h2 className="mt-3 text-4xl font-medium tracking-tight sm:text-5xl">
+                Watch an agent <span className="italic text-accent2">triage a ticket</span>
+              </h2>
+              <p className="mt-3 text-white/55">
+                A real support agent on the Claude API. It looks up the customer, checks their orders and the store
+                policy, then decides what to do and drafts a reply.
+              </p>
+            </div>
+            <div className="mt-14">
+              <TriageDemo />
+            </div>
+          </div>
+        </section>
+
         <section id="work" data-scene="knot" data-side="right" className="relative">
           <div className="mx-auto grid min-h-svh max-w-6xl items-center gap-10 px-6 py-32 md:grid-cols-2">
             <div className="space-y-5">
