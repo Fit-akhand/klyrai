@@ -161,6 +161,9 @@ body {
     opacity 0.3s var(--ease-out),
     transform 0.4s var(--ease-out);
 }
+.mobile-menu.glass-blur {
+  background: rgba(10, 8, 28, 0.97);
+}
 .mobile-menu[data-open="true"] {
   opacity: 1;
   transform: none;

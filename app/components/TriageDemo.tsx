@@ -55,6 +55,7 @@ export default function TriageDemo() {
   const [meta, setMeta] = useState<{ model: string; ms: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const outRef = useRef<HTMLDivElement | null>(null);
 
   async function run() {
     abortRef.current?.abort();
@@ -65,6 +66,10 @@ export default function TriageDemo() {
     setTriage(null);
     setMeta(null);
     setError(null);
+    // On phones the trace sits below the form: bring it into view.
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      outRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
     try {
       const res = await fetch("/api/triage", {
@@ -152,7 +157,7 @@ export default function TriageDemo() {
       </div>
 
       {/* Output */}
-      <div className="flex min-h-[26rem] flex-col rounded-3xl p-6 glass sm:p-7">
+      <div ref={outRef} className="flex min-h-[12rem] scroll-mt-24 flex-col rounded-3xl p-6 glass sm:min-h-[26rem] sm:p-7">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-white/50">Agent trace</p>
 
         {!running && !steps.length && !triage && !error && (

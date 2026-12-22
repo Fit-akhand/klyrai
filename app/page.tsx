@@ -228,14 +228,16 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <dl className="rise flex gap-8 sm:justify-end" style={{ animationDelay: "1.05s" }}>
-              {stats.map((s) => (
-                <div key={s.l}>
-                  <dt className="text-2xl font-semibold">{s.v}</dt>
-                  <dd className="mt-1 max-w-[7rem] text-xs leading-snug text-white/50">{s.l}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="rise !block sm:justify-self-end" style={{ animationDelay: "1.05s" }}>
+              <dl className="grid grid-cols-3 gap-4 sm:flex sm:gap-8">
+                {stats.map((s) => (
+                  <div key={s.l}>
+                    <dt className="text-xl font-semibold sm:text-2xl">{s.v}</dt>
+                    <dd className="mt-1 max-w-[7rem] text-xs leading-snug text-white/50">{s.l}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
 
           <div className="relative border-t border-white/5">
@@ -326,7 +328,7 @@ export default function Home() {
 
         <section id="work" data-scene="knot" data-side="right" className="relative">
           <div className="mx-auto grid min-h-svh max-w-6xl items-center gap-10 px-6 py-32 md:grid-cols-2">
-            <div className="space-y-5">
+            <div className="min-w-0 space-y-5">
               <div className="reveal">
                 <Kicker>Example builds</Kicker>
                 <h2 className="mt-3 text-4xl font-medium tracking-tight sm:text-5xl">
